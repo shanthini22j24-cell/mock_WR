@@ -1,0 +1,47 @@
+import 'package:flutter/foundation.dart';
+
+import '../models/app_user.dart';
+import '../services/auth_service.dart';
+
+class AuthProvider extends ChangeNotifier {
+  AuthProvider(this._authService);
+
+  final AuthService _authService;
+  AppUser? _user;
+  Object? _error;
+  bool _isLoading = false;
+
+  AppUser? get user => _user;
+  Object? get error => _error;
+  bool get isLoading => _isLoading;
+  bool get isAuthenticated => _user != null;
+
+  Future<void> restoreSession() => _run(() async {
+    _user = await _authService.restoreSession();
+  });
+
+  Future<void> signIn({required String email, required String password}) =>
+      _run(() async {
+        _user = await _authService.signIn(email: email, password: password);
+      });
+
+  Future<void> signOut() => _run(() async {
+    await _authService.signOut();
+    _user = null;
+  });
+
+  Future<void> _run(Future<void> Function() action) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await action();
+    } on Exception catch (error) {
+      _error = error;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}

@@ -10,6 +10,27 @@ flutter run            # Android device / emulator
 flutter build apk --release
 ```
 
+## App structure
+
+```text
+lib/
+├── app.dart                 # Providers and app-level configuration
+├── main.dart                # Small Flutter entry point
+├── constants/               # Shared app and storage keys
+├── models/                  # App user and journey data
+├── providers/               # Authentication and journey state
+├── screens/
+│   ├── auth/                # Authentication setup status
+│   └── journeys/            # Journey list and create/edit form
+├── services/                # Auth contract, local storage, notifications
+├── theme/                   # App theme
+├── utils/                   # Validation and date formatting
+└── widgets/                 # Reusable journey and empty-state widgets
+```
+
+Journeys are stored locally. Authentication is scaffolded only; connect an
+`AuthService` implementation to a backend before enabling sign-in.
+
 ## Starting a new project here
 
 If this folder is empty, scaffold the app in place:
