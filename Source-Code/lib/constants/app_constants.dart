@@ -4,4 +4,5 @@ abstract final class AppConstants {
   static const authTokenStorageKey = 'transport_schedule_notebook.auth_token';
   static const notificationChannelId = 'journey_reminders';
   static const notificationChannelName = 'Journey reminders';
+  static const passwordHashAlgorithmPrefix = r'$argon2id$';
 }

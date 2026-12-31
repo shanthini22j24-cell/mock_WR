@@ -31,6 +31,11 @@ lib/
 Journeys are stored locally. Authentication is scaffolded only; connect an
 `AuthService` implementation to a backend before enabling sign-in.
 
+`PasswordHashService` uses Argon2id with a fresh salt for each password.
+`AppUser` accepts only an encoded Argon2id hash, and `SecureStorageService`
+stores password hashes and authentication tokens in secure platform storage.
+Do not put password hashes or authentication tokens in shared preferences.
+
 ## Starting a new project here
 
 If this folder is empty, scaffold the app in place:
