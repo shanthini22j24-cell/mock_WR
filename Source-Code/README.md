@@ -31,6 +31,11 @@ lib/
 Journeys are stored locally. Authentication is scaffolded only; connect an
 `AuthService` implementation to a backend before enabling sign-in.
 
+`StorageService` uses SharedPreferences for string CRUD and typed JSON helpers.
+Users, journeys, settings, and favourites have separate storage keys. Corrupted
+JSON is logged and removed; reads return `null` and journey loading returns an
+empty list. Do not put password hashes or authentication tokens in preferences.
+
 `PasswordHashService` uses Argon2id with a fresh salt for each password.
 `AppUser` accepts only an encoded Argon2id hash, and `SecureStorageService`
 stores password hashes and authentication tokens in secure platform storage.
