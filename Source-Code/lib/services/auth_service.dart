@@ -10,7 +10,17 @@ abstract interface class AuthService {
 
   Future<AppUser?> restoreSession();
 
-  Future<AppUser> signIn({required String email, required String password});
+  Future<AppUser> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  });
+
+  Future<AppUser> updateProfile({
+    required String userId,
+    required String fullName,
+    String? mobileNumber,
+  });
 
   Future<void> signOut();
 }

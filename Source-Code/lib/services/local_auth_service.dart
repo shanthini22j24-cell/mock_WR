@@ -15,6 +15,7 @@ class LocalAuthService implements AuthService {
   }) : _passwordHashService = passwordHashService ?? PasswordHashService();
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static const _minimumPasswordLength = 8;
 
   final StorageService _storageService;
   final SecureStorageService _secureStorageService;
@@ -34,8 +35,11 @@ class LocalAuthService implements AuthService {
     if (fullName.trim().isEmpty) {
       throw const AuthException('Full name must not be empty.');
     }
-    if (!_isPasswordLengthValid(password)) {
-      throw const AuthException('Password must contain 1 to 1024 UTF-8 bytes.');
+    if (password.length < _minimumPasswordLength ||
+        !_isPasswordLengthValid(password)) {
+      throw const AuthException(
+        'Password must be at least 8 characters and no more than 1024 UTF-8 bytes.',
+      );
     }
 
     final accounts = await _readAccounts();
@@ -88,6 +92,7 @@ class LocalAuthService implements AuthService {
   Future<AppUser> signIn({
     required String email,
     required String password,
+    bool rememberMe = true,
   }) async {
     final normalizedEmail = _normalizeEmail(email);
     if (!_isPasswordLengthValid(password)) {
@@ -114,8 +119,43 @@ class LocalAuthService implements AuthService {
       throw const AuthException('Invalid email or password.');
     }
 
-    await _secureStorageService.writeSessionUserId(account.id);
+    if (rememberMe) {
+      await _secureStorageService.writeSessionUserId(account.id);
+    } else {
+      await _secureStorageService.deleteSessionUserId();
+    }
     return account.toUser(passwordHash);
+  }
+
+  @override
+  Future<AppUser> updateProfile({
+    required String userId,
+    required String fullName,
+    String? mobileNumber,
+  }) async {
+    final normalizedName = fullName.trim();
+    if (normalizedName.isEmpty) {
+      throw const AuthException('Full name must not be empty.');
+    }
+
+    final accounts = await _readAccounts();
+    final account = _findAccountById(accounts, userId);
+    final passwordHash = await _secureStorageService.readUserPasswordHash(
+      userId,
+    );
+    if (account == null ||
+        passwordHash == null ||
+        !PasswordHashService.isEncodedHash(passwordHash)) {
+      throw const AuthException('The account could not be found.');
+    }
+
+    final updatedAccount = account.copyWith(
+      fullName: normalizedName,
+      mobileNumber: _normalizeMobileNumber(mobileNumber),
+    );
+    accounts[accounts.indexOf(account)] = updatedAccount;
+    await _writeAccounts(accounts);
+    return updatedAccount.toUser(passwordHash);
   }
 
   @override
@@ -212,6 +252,18 @@ class _LocalAccount {
     mobileNumber: user.mobileNumber,
     role: user.role,
     createdAt: user.createdAt,
+  );
+
+  _LocalAccount copyWith({
+    required String fullName,
+    required String? mobileNumber,
+  }) => _LocalAccount(
+    id: id,
+    fullName: fullName,
+    email: email,
+    mobileNumber: mobileNumber,
+    role: role,
+    createdAt: createdAt,
   );
 
   factory _LocalAccount.fromJson(Map<String, dynamic> json) {

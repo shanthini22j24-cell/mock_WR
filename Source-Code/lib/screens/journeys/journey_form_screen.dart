@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../models/journey.dart';
 import '../../providers/journey_provider.dart';
+import '../../services/authorization_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/date_time_formatters.dart';
 import '../../utils/validators.dart';
+import '../../widgets/authorization_guard.dart';
 
 class JourneyFormScreen extends StatefulWidget {
   const JourneyFormScreen({this.journey, super.key});
@@ -46,70 +48,73 @@ class _JourneyFormScreenState extends State<JourneyFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.journey != null;
-    return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit journey' : 'New journey')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppTheme.pagePadding),
-          children: [
-            TextFormField(
-              controller: _originController,
-              decoration: const InputDecoration(
-                labelText: 'From',
-                prefixIcon: Icon(Icons.trip_origin),
+    return AuthorizationGuard(
+      permission: AppPermission.manageJourneys,
+      child: Scaffold(
+        appBar: AppBar(title: Text(isEditing ? 'Edit journey' : 'New journey')),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(AppTheme.pagePadding),
+            children: [
+              TextFormField(
+                controller: _originController,
+                decoration: const InputDecoration(
+                  labelText: 'From',
+                  prefixIcon: Icon(Icons.trip_origin),
+                ),
+                textCapitalization: TextCapitalization.words,
+                validator: (value) => Validators.requiredText(value, 'Origin'),
               ),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => Validators.requiredText(value, 'Origin'),
-            ),
-            const SizedBox(height: AppTheme.fieldSpacing),
-            TextFormField(
-              controller: _destinationController,
-              decoration: const InputDecoration(
-                labelText: 'To',
-                prefixIcon: Icon(Icons.location_on_outlined),
+              const SizedBox(height: AppTheme.fieldSpacing),
+              TextFormField(
+                controller: _destinationController,
+                decoration: const InputDecoration(
+                  labelText: 'To',
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+                textCapitalization: TextCapitalization.words,
+                validator: (value) =>
+                    Validators.requiredText(value, 'Destination'),
               ),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) =>
-                  Validators.requiredText(value, 'Destination'),
-            ),
-            const SizedBox(height: AppTheme.fieldSpacing),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Departure'),
-              subtitle: Text(
-                '${DateTimeFormatters.formatDepartureDate(_departureAt)} at '
-                '${DateTimeFormatters.formatDepartureTime(_departureAt)}',
+              const SizedBox(height: AppTheme.fieldSpacing),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Departure'),
+                subtitle: Text(
+                  '${DateTimeFormatters.formatDepartureDate(_departureAt)} at '
+                  '${DateTimeFormatters.formatDepartureTime(_departureAt)}',
+                ),
+                trailing: IconButton(
+                  tooltip: 'Choose departure date and time',
+                  onPressed: _chooseDeparture,
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                ),
               ),
-              trailing: IconButton(
-                tooltip: 'Choose departure date and time',
-                onPressed: _chooseDeparture,
-                icon: const Icon(Icons.edit_calendar_outlined),
+              const SizedBox(height: AppTheme.fieldSpacing),
+              TextFormField(
+                controller: _notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Notes (optional)',
+                  alignLabelWithHint: true,
+                ),
+                minLines: 3,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
               ),
-            ),
-            const SizedBox(height: AppTheme.fieldSpacing),
-            TextFormField(
-              controller: _notesController,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                alignLabelWithHint: true,
+              const SizedBox(height: AppTheme.sectionSpacing),
+              FilledButton.icon(
+                onPressed: _isSaving ? null : _saveJourney,
+                icon: _isSaving
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_outlined),
+                label: Text(isEditing ? 'Save changes' : 'Save journey'),
               ),
-              minLines: 3,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            const SizedBox(height: AppTheme.sectionSpacing),
-            FilledButton.icon(
-              onPressed: _isSaving ? null : _saveJourney,
-              icon: _isSaving
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Text(isEditing ? 'Save changes' : 'Save journey'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:transport_schedule_notebook/constants/app_constants.dart';
+import 'package:transport_schedule_notebook/models/app_user.dart';
 import 'package:transport_schedule_notebook/providers/auth_provider.dart';
 import 'package:transport_schedule_notebook/services/auth_service.dart';
 import 'package:transport_schedule_notebook/services/local_auth_service.dart';
@@ -108,6 +109,46 @@ void main() {
     );
     expect(signedIn.id, registered.id);
     expect(secureStorage.sessionUserId, registered.id);
+  });
+
+  test('login without remember-me keeps the session only in memory', () async {
+    await authService.register(
+      fullName: 'Riley Morgan',
+      email: 'riley@example.com',
+      password: _password,
+    );
+    await authService.signOut();
+
+    await authService.signIn(
+      email: 'riley@example.com',
+      password: _password,
+      rememberMe: false,
+    );
+
+    expect(secureStorage.sessionUserId, isNull);
+    expect(
+      await _createAuthService(storage, secureStorage).restoreSession(),
+      isNull,
+    );
+  });
+
+  test('profile updates persist without changing the user role', () async {
+    final user = await authService.register(
+      fullName: 'Riley Morgan',
+      email: 'riley@example.com',
+      password: _password,
+    );
+
+    final updated = await authService.updateProfile(
+      userId: user.id,
+      fullName: 'Riley Taylor',
+      mobileNumber: '+15551234567',
+    );
+
+    expect(updated.fullName, 'Riley Taylor');
+    expect(updated.mobileNumber, '+15551234567');
+    expect(updated.role, UserRole.user);
+    expect((await authService.restoreSession())?.fullName, 'Riley Taylor');
   });
 
   test(

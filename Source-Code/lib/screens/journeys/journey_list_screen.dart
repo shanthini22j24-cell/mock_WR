@@ -2,42 +2,49 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/app_constants.dart';
+import '../../constants/app_routes.dart';
 import '../../models/journey.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/journey_provider.dart';
+import '../../services/authorization_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/authorization_guard.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/journey_card.dart';
-import '../auth/auth_scaffold_screen.dart';
-import 'journey_form_screen.dart';
 
 class JourneyListScreen extends StatelessWidget {
   const JourneyListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<JourneyProvider>(
-      builder: (context, provider, _) => Scaffold(
-        appBar: AppBar(
-          title: const Text(AppConstants.appName),
-          actions: [
-            IconButton(
-              tooltip: 'Authentication setup',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AuthScaffoldScreen(),
-                ),
+    return AuthorizationGuard(
+      permission: AppPermission.manageJourneys,
+      child: Consumer<JourneyProvider>(
+        builder: (context, provider, _) => Scaffold(
+          appBar: AppBar(
+            title: const Text(AppConstants.appName),
+            actions: [
+              IconButton(
+                tooltip: 'Profile',
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.profile),
+                icon: const Icon(Icons.account_circle_outlined),
               ),
-              icon: const Icon(Icons.account_circle_outlined),
-            ),
-          ],
-        ),
-        body: _buildBody(context, provider),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: provider.isLoading || provider.loadError != null
-              ? null
-              : () => _openJourneyForm(context),
-          icon: const Icon(Icons.add),
-          label: const Text('Add journey'),
+              IconButton(
+                tooltip: 'Sign out',
+                onPressed: () => _signOut(context),
+                icon: const Icon(Icons.logout),
+              ),
+            ],
+          ),
+          body: _buildBody(context, provider),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: provider.isLoading || provider.loadError != null
+                ? null
+                : () => _openJourneyForm(context),
+            icon: const Icon(Icons.add),
+            label: const Text('Add journey'),
+          ),
         ),
       ),
     );
@@ -90,11 +97,24 @@ class JourneyListScreen extends StatelessWidget {
   }
 
   Future<void> _openJourneyForm(BuildContext context, {Journey? journey}) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => JourneyFormScreen(journey: journey),
-      ),
-    );
+    return Navigator.of(context)
+        .pushNamed<void>(AppRoutes.journeyForm, arguments: journey);
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await context.read<AuthProvider>().signOut();
+      if (context.mounted) {
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+      }
+    } on Exception catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not sign out: $error')));
+      }
+    }
   }
 
   Future<void> _confirmDelete(

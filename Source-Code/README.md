@@ -20,7 +20,9 @@ lib/
 ├── models/                  # App user and journey data
 ├── providers/               # Authentication and journey state
 ├── screens/
-│   ├── auth/                # Authentication setup status
+│   ├── auth/                # Registration and login
+│   ├── admin/               # Role-protected administration
+│   ├── dashboard/           # Role-specific landing screen
 │   └── journeys/            # Journey list and create/edit form
 ├── services/                # Auth contract, local storage, notifications
 ├── theme/                   # App theme
@@ -33,8 +35,16 @@ registration, credential verification, login, logout, and secure session
 restoration. Password hashes and the active session user ID are stored with
 `flutter_secure_storage`; plaintext passwords are never persisted. Authentication
 is device-local and does not provide server-backed identity or account recovery.
-The account screen remains informational; registration and sign-in forms are
-not included yet.
+The splash screen verifies the saved session and routes to the dashboard or
+login. Registration/login forms, password strength guidance, and profile editing
+are available. “Remember me” controls whether login persists across restarts.
+
+`AuthorizationService` grants USER permissions for personal journeys,
+favourites, reminders, and profile management; ADMIN can access the local
+administration dashboard and settings route. The current UI includes journeys
+and profile management; favourites/reminders permissions are ready for those
+feature screens. Route checks and guarded screens enforce roles inside the app
+only. Local role checks are not server-enforced security.
 
 `StorageService` uses SharedPreferences for string CRUD and typed JSON helpers.
 Users, journeys, settings, and favourites have separate storage keys. Corrupted

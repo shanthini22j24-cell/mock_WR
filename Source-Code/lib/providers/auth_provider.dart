@@ -39,10 +39,32 @@ class AuthProvider extends ChangeNotifier {
     );
   });
 
-  Future<void> signIn({required String email, required String password}) =>
-      _run(() async {
-        _user = await _authService.signIn(email: email, password: password);
-      });
+  Future<void> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) => _run(() async {
+    _user = await _authService.signIn(
+      email: email,
+      password: password,
+      rememberMe: rememberMe,
+    );
+  });
+
+  Future<void> updateProfile({required String fullName, String? mobileNumber}) {
+    final currentUser = _user;
+    if (currentUser == null) {
+      throw const AuthException('Sign in before updating your profile.');
+    }
+
+    return _run(() async {
+      _user = await _authService.updateProfile(
+        userId: currentUser.id,
+        fullName: fullName,
+        mobileNumber: mobileNumber,
+      );
+    });
+  }
 
   Future<void> signOut() => _run(() async {
     await _authService.signOut();
