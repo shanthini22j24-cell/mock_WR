@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../constants/app_constants.dart';
 import '../../models/journey.dart';
 import '../../providers/journey_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/journey_card.dart';
 import '../auth/auth_scaffold_screen.dart';
@@ -74,9 +75,9 @@ class JourneyListScreen extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppTheme.pagePadding),
       itemCount: provider.journeys.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: AppTheme.cardSpacing),
       itemBuilder: (context, index) {
         final journey = provider.journeys[index];
         return JourneyCard(

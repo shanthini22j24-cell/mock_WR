@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/journey.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_time_formatters.dart';
 
 class JourneyCard extends StatelessWidget {
@@ -19,7 +20,7 @@ class JourneyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        contentPadding: AppTheme.cardContentPadding,
         leading: const CircleAvatar(child: Icon(Icons.train_outlined)),
         title: Text('${journey.origin} to ${journey.destination}'),
         subtitle: Text(
