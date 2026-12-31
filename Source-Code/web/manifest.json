@@ -1,6 +1,6 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Transport Schedule Notebook",
+    "short_name": "Transport Notebook",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
