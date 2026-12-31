@@ -9,6 +9,7 @@ class PasswordHashService {
   static const parallelism = 1;
   static const hashLength = 32;
   static const saltLength = 16;
+  static const maxPasswordBytes = 1024;
   static const encodedHashPrefix = r'$argon2id$v=19$m=19456,t=2,p=1$';
 
   final Argon2id _algorithm = Argon2id(
@@ -91,8 +92,10 @@ class PasswordHashService {
 
   static List<int> _passwordBytes(String password) {
     final bytes = utf8.encode(password);
-    if (bytes.isEmpty || bytes.length > 1024) {
-      throw ArgumentError('Password must contain 1 to 1024 UTF-8 bytes.');
+    if (bytes.isEmpty || bytes.length > maxPasswordBytes) {
+      throw ArgumentError(
+        'Password must contain 1 to $maxPasswordBytes UTF-8 bytes.',
+      );
     }
     return bytes;
   }

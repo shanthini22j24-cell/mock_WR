@@ -28,8 +28,13 @@ lib/
 └── widgets/                 # Reusable journey and empty-state widgets
 ```
 
-Journeys are stored locally. Authentication is scaffolded only; connect an
-`AuthService` implementation to a backend before enabling sign-in.
+Journeys and account metadata are stored locally. `LocalAuthService` supports
+registration, credential verification, login, logout, and secure session
+restoration. Password hashes and the active session user ID are stored with
+`flutter_secure_storage`; plaintext passwords are never persisted. Authentication
+is device-local and does not provide server-backed identity or account recovery.
+The account screen remains informational; registration and sign-in forms are
+not included yet.
 
 `StorageService` uses SharedPreferences for string CRUD and typed JSON helpers.
 Users, journeys, settings, and favourites have separate storage keys. Corrupted

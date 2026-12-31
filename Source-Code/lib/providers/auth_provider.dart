@@ -20,6 +20,25 @@ class AuthProvider extends ChangeNotifier {
     _user = await _authService.restoreSession();
   });
 
+  Future<bool> checkAuthenticationStatus() async {
+    await restoreSession();
+    return isAuthenticated;
+  }
+
+  Future<void> register({
+    required String fullName,
+    required String email,
+    required String password,
+    String? mobileNumber,
+  }) => _run(() async {
+    _user = await _authService.register(
+      fullName: fullName,
+      email: email,
+      password: password,
+      mobileNumber: mobileNumber,
+    );
+  });
+
   Future<void> signIn({required String email, required String password}) =>
       _run(() async {
         _user = await _authService.signIn(email: email, password: password);

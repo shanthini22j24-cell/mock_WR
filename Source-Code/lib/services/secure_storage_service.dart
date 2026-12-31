@@ -22,6 +22,22 @@ class SecureStorageService {
   Future<void> deleteAuthToken() =>
       _storage.delete(key: AppConstants.authTokenStorageKey);
 
+  Future<String?> readSessionUserId() =>
+      _storage.read(key: AppConstants.authSessionUserIdStorageKey);
+
+  Future<void> writeSessionUserId(String userId) {
+    if (userId.trim().isEmpty) {
+      throw ArgumentError.value(userId, 'userId', 'Must not be empty.');
+    }
+    return _storage.write(
+      key: AppConstants.authSessionUserIdStorageKey,
+      value: userId,
+    );
+  }
+
+  Future<void> deleteSessionUserId() =>
+      _storage.delete(key: AppConstants.authSessionUserIdStorageKey);
+
   Future<String?> readUserPasswordHash(String userId) =>
       _storage.read(key: _passwordHashKey(userId));
 

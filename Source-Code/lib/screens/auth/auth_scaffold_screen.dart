@@ -11,10 +11,10 @@ class AuthScaffoldScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Account')),
       body: const EmptyState(
         icon: Icons.lock_outline,
-        title: 'Authentication not configured',
+        title: 'Local authentication is ready',
         message:
-            'This notebook works locally. Connect an AuthService implementation '
-            'to enable sign-in; this scaffold does not accept or simulate credentials.',
+            'Accounts are stored on this device. Registration and sign-in forms '
+            'have not been added yet.',
       ),
     );
   }
